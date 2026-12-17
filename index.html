@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garde de nuit</title>
+<meta name="claude:search" content="Jeu de révision de médecine pour téléphone : des patients dessinés arrivent aux urgences avec un cas clinique et on choisit le bon diagnostic ou traitement parmi quatre réponses avant la fin du chrono. Vies, combos, rangs d'externe à professeur, explications après chaque réponse et revue des erreurs. Quiz QCM médical façon jeu d'arcade, on peut aussi y coller ses propres questions de cours.">
+<meta name="theme-color" content="#2b7bc0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garde de nuit">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1a25);--ink:light-dark(#10202e,#eef4f8);--mute:light-dark(#4b5d6c,#a9bccb);
+--field:light-dark(#2b7bc0,#17476f);--field2:light-dark(#1f659f,#11385a);--soft:light-dark(#e6f1fb,#172d42);
+--card:light-dark(#ffffff,#15283a);--line:light-dark(#d3e2ef,#2a4359);--acc:#e5383b;--ok:#1f9d6b;--gold:#ffc83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scr{display:none;min-height:100%;flex-direction:column}
+.scr.on{display:flex}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+
+/* accueil */
+#home .hero{background:var(--field);color:#fff;padding-top:max(20px,env(safe-area-inset-top))}
+#home .hero svg{display:block;width:100%;height:auto;max-height:42vh}
+#home h1{font-size:clamp(40px,11vw,56px);padding-top:8px}
+#home .sub{margin:4px 0 0;opacity:.92;font-size:17px;padding-bottom:18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.big{border-radius:18px;padding:14px 14px 12px;text-align:left;min-height:84px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.big b{display:block;font-family:"Baloo 2",sans-serif;font-size:22px;line-height:1.1}
+.big span{font-size:14px;opacity:.9}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.b-red{background:var(--acc);color:#fff}.b-blue{background:var(--field2);color:#fff}
+.lbl{font-weight:800;margin:18px 0 8px;font-size:15px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:99px;background:var(--soft);border:2px solid transparent;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--field);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:20px 0 28px}
+.best{font-weight:800}.best em{font-style:normal;color:var(--acc);font-size:22px;font-family:"Baloo 2",sans-serif}
+.link{text-decoration:underline;font-weight:700;min-height:44px;padding:0 4px}
+.panel{background:var(--soft);border-radius:18px;padding:16px;margin-bottom:28px;display:none}
+.panel.on{display:block}
+.panel p{margin:0 0 10px;font-size:15px}
+.panel pre{background:var(--card);border-radius:10px;padding:10px;font-size:13px;white-space:pre-wrap;margin:0 0 10px}
+textarea{width:100%;min-height:160px;font:16px/1.4 Nunito,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;background:var(--field);color:#fff;font-weight:800}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.msg{font-weight:700;margin-top:8px;font-size:15px}
+
+/* jeu */
+#play{height:100%;background:var(--bg)}
+.top{background:var(--field);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-bottom:8px}
+.hearts{display:flex;gap:3px}.hearts svg{width:24px;height:24px}
+.score{margin-left:auto;font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1}
+.combo{background:var(--gold);color:#3a2a00;font-weight:800;border-radius:99px;padding:2px 10px;font-size:14px;visibility:hidden}
+.combo.on{visibility:visible}
+.quit{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.quit svg{width:22px;height:22px}
+.prog{font-size:14px;opacity:.9;white-space:nowrap}
+.scene{background:var(--field);position:relative}
+.scene svg{display:block;width:100%;height:clamp(150px,30vh,260px)}
+.timer{height:10px;background:var(--field2)}
+.timer i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .3s}
+.timer.low i{background:var(--acc)}
+.stage{flex:1;display:flex;flex-direction:column;padding-top:14px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.tag{display:inline-block;background:var(--soft);color:var(--ink);font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:17px;font-weight:600}
+.bubble:before{content:"";position:absolute;top:-12px;left:34px;border:10px solid transparent;border-bottom-color:var(--line);border-top:0}
+.bubble:after{content:"";position:absolute;top:-9px;left:36px;border:8px solid transparent;border-bottom-color:var(--card);border-top:0}
+.ans{display:grid;gap:9px;margin-top:12px}
+.ans button{min-height:52px;text-align:left;padding:10px 14px;border-radius:14px;background:var(--soft);font-weight:700;font-size:16px;border:2px solid transparent;display:flex;gap:10px;align-items:center}
+.ans button b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--field);color:#fff;display:grid;place-items:center;font-size:14px}
+.ans button.good{background:var(--ok);color:#fff}.ans button.good b{background:#fff;color:var(--ok)}
+.ans button.bad{background:var(--acc);color:#fff}.ans button.bad b{background:#fff;color:var(--acc)}
+.ans button:disabled{cursor:default}
+.ans button.dim{opacity:.45}
+.fb{display:none;margin-top:12px;border-radius:18px;padding:14px;background:var(--soft)}
+.fb.on{display:block}
+.fb h3{font-size:24px}
+.fb.ok h3{color:var(--ok)}.fb.ko h3{color:var(--acc)}
+.fb p{margin:6px 0 0}
+.fb .exp{font-size:15px;color:var(--mute)}
+.fb .btn{margin-top:12px;width:100%;font-size:17px;min-height:50px}
+.pop{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Baloo 2",sans-serif;font-size:34px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:none;opacity:0}
+.pop.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.ekg{stroke-dasharray:420;animation:ekg 2.2s linear infinite}
+@keyframes ekg{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+
+/* fin */
+#end .hero{background:var(--field);color:#fff;padding:max(24px,env(safe-area-inset-top)) 0 22px;text-align:center}
+#end .hero svg{width:150px;height:150px}
+#end h2{font-size:clamp(34px,9vw,48px)}
+.nums{display:flex;justify-content:center;gap:28px;margin-top:10px}
+.nums div{font-size:14px;opacity:.9}.nums b{display:block;font-family:"Baloo 2",sans-serif;font-size:32px;line-height:1.1}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:15px;font-weight:700}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.bar i s{display:block;height:100%;background:var(--ok)}
+.bar span:last-child{text-align:right;color:var(--mute)}
+.miss{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px}
+.miss b{display:block}.miss p{margin:4px 0 0;font-size:15px}.miss .exp{color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0 30px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="home">
+ <div class="hero">
+  <div class="wrap">
+   <svg id="heroArt" viewBox="0 0 400 220" role="img" aria-label="Un médecin et un patient dans une chambre d'hôpital"></svg>
+   <h1>Garde de nuit</h1>
+   <p class="sub">Les patients défilent aux urgences. Trouve le bon diagnostic avant qu'ils perdent patience.</p>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="modes">
+   <button class="big b-red" id="mGarde"><b>Garde</b><span>Chrono, 3 vies, combos</span></button>
+   <button class="big b-blue" id="mCalme"><b>Tranquille</b><span>Sans chrono, pour apprendre</span></button>
+  </div>
+  <div class="lbl">Spécialités du service</div>
+  <div class="chips" id="cats"></div>
+  <div class="row">
+   <div class="best">Meilleur score : <em id="bestV">0</em></div>
+   <button class="link" id="toggleAdd">Ajouter mes questions</button>
+  </div>
+  <div class="panel" id="addPanel">
+   <p>Colle tes propres QCM de cours. Une question par bloc, blocs séparés par une ligne vide. <b>+</b> devant la bonne réponse, <b>-</b> devant les mauvaises, <b>E:</b> pour l'explication (facultatif).</p>
+   <pre>Q: Quel nerf innerve le deltoïde ?
++ Nerf axillaire
+- Nerf radial
+- Nerf musculo-cutané
+- Nerf ulnaire
+E: Le nerf axillaire (circonflexe) innerve le deltoïde et le petit rond.</pre>
+   <label for="custom" class="lbl" style="display:block;margin-top:0">Mes questions (catégorie « Mes cours »)</label>
+   <textarea id="custom" placeholder="Q: ...&#10;+ bonne réponse&#10;- mauvaise&#10;- mauvaise"></textarea>
+   <div class="row" style="margin:10px 0 0;justify-content:flex-start">
+    <button class="btn" id="saveCustom">Enregistrer</button>
+    <button class="btn ghost" id="clearCustom">Tout effacer</button>
+   </div>
+   <div class="msg" id="customMsg" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="play">
+ <div class="top">
+  <div class="wrap">
+   <button class="quit" id="quit" aria-label="Quitter la garde"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <div class="hearts" id="hearts"></div>
+   <span class="combo" id="combo">x2</span>
+   <span class="prog" id="prog"></span>
+   <span class="score" id="score">0</span>
+  </div>
+ </div>
+ <div class="scene"><svg id="room" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="pop" id="pop"></div></div>
+ <div class="timer" id="timer"><i id="tbar"></i></div>
+ <div class="stage wrap">
+  <div><span class="tag" id="tag"></span></div>
+  <div class="bubble" id="q"></div>
+  <div class="ans" id="ans"></div>
+  <div class="fb" id="fb" aria-live="polite">
+   <h3 id="fbT"></h3>
+   <p id="fbA"></p>
+   <p class="exp" id="fbE"></p>
+   <button class="btn" id="next">Patient suivant</button>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="end">
+ <div class="hero">
+  <div class="wrap">
+   <svg id="endArt" viewBox="0 0 200 200" aria-hidden="true"></svg>
+   <h2 id="rank"></h2>
+   <div class="nums">
+    <div><b id="eScore">0</b>points</div>
+    <div><b id="eOk">0</b>patients sauvés</div>
+    <div><b id="eCombo">0</b>meilleur combo</div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="lbl">Par spécialité</div>
+  <div class="bars" id="eBars"></div>
+  <div class="lbl" id="missT">À revoir</div>
+  <div id="eMiss"></div>
+  <div class="acts">
+   <button class="big b-red" id="again"><b>Rejouer</b><span>Nouvelle garde</span></button>
+   <button class="big b-blue" id="redo"><b>Mes erreurs</b><span>Rejouer les ratés</span></button>
+  </div>
+  <button class="link" id="home2" style="margin-bottom:30px">Retour à l'accueil</button>
+ </div>
+</section>
+
+<script>
+{
+/* [spécialité, cas, bonne réponse, [mauvaises], explication] */
+const BASE=[
+["Cardio","Douleur thoracique constrictive irradiant au bras gauche depuis 40 min. ECG : sus-décalage du ST en V1-V4 avec miroir. Diagnostic ?","Infarctus antérieur (SCA ST+)",["Péricardite aiguë","Embolie pulmonaire","Dissection aortique"],"Sus-décalage systématisé V1-V4 = territoire antérieur. La péricardite donne un sus-décalage diffus, concave, sans miroir."],
+["Cardio","Kaliémie à 7,2 mmol/L. Quel est le signe ECG le plus précoce ?","Ondes T amples, pointues et symétriques",["Onde U","Allongement du QT","Sous-décalage du ST"],"L'onde U et le sous-décalage du ST évoquent plutôt une hypokaliémie."],
+["Cardio","Patient de 82 ans, souffle systolique éjectionnel au foyer aortique irradiant aux carotides, syncopes d'effort. Diagnostic ?","Rétrécissement aortique",["Insuffisance mitrale","Insuffisance aortique","Communication interventriculaire"],"Triade du RA serré : angor, syncope d'effort, dyspnée. L'insuffisance aortique donne un souffle diastolique."],
+["Cardio","Fibrillation atriale rapide avec PA à 70/40 et marbrures. Traitement immédiat ?","Choc électrique externe",["Digoxine IV","Amiodarone per os","Aspirine"],"Une tachycardie mal tolérée sur le plan hémodynamique se cardioverte en urgence."],
+["Cardio","Hypotension, turgescence jugulaire et bruits du cœur assourdis. Diagnostic ?","Tamponnade",["Insuffisance ventriculaire gauche","Choc septique","Choc anaphylactique"],"C'est la triade de Beck. Le pouls paradoxal est un autre signe classique."],
+["Cardio","Surdosage en héparine non fractionnée avec saignement. Antidote ?","Sulfate de protamine",["Vitamine K","Flumazénil","Idarucizumab"],"La vitamine K antagonise les AVK, l'idarucizumab le dabigatran."],
+["Pneumo","Suspicion d'embolie pulmonaire à probabilité clinique forte. Examen pour confirmer ?","Angioscanner thoracique",["D-dimères","Radiographie thoracique","Gaz du sang"],"Les D-dimères servent à exclure l'EP quand la probabilité est faible ou intermédiaire, pas à la confirmer."],
+["Pneumo","Homme de 20 ans, grand et mince, douleur thoracique brutale, abolition du murmure vésiculaire et tympanisme à droite. Diagnostic ?","Pneumothorax",["Pleurésie","Pneumonie","Crise d'asthme"],"Tympanisme + abolition du murmure = air dans la plèvre. La pleurésie donne une matité."],
+["Pneumo","Germe le plus fréquent des pneumonies aiguës communautaires de l'adulte ?","Streptococcus pneumoniae",["Haemophilus influenzae","Staphylococcus aureus","Legionella pneumophila"],"Le pneumocoque reste le premier germe, d'où l'amoxicilline en probabiliste."],
+["Pneumo","Rapport VEMS/CVF à 0,62 après bronchodilatateur chez un fumeur de 40 PA. Conclusion ?","Trouble ventilatoire obstructif persistant (BPCO)",["Trouble ventilatoire restrictif","Asthme contrôlé","Spirométrie normale"],"VEMS/CVF < 0,7 après bronchodilatateur définit l'obstruction non réversible."],
+["Pneumo","Crise d'asthme : traitement de première intention ?","Bêta-2 agoniste de courte durée d'action inhalé",["Corticoïde inhalé seul","Antibiotique","Antihistaminique"],"Le salbutamol inhalé est le bronchodilatateur de la crise. Corticoïdes systémiques si crise sévère."],
+["Neuro","Déficit brutal de l'hémicorps droit à prédominance brachio-faciale avec aphasie. Territoire atteint ?","Artère cérébrale moyenne gauche",["Artère cérébrale moyenne droite","Artère cérébrale antérieure gauche","Tronc basilaire"],"Aphasie = hémisphère dominant (gauche). Prédominance brachio-faciale = sylvienne."],
+["Neuro","AVC ischémique. Délai maximal classique de la thrombolyse IV depuis le début des symptômes ?","4 h 30",["1 h","12 h","24 h"],"Au-delà, la thrombectomie mécanique reste possible selon l'imagerie."],
+["Neuro","Fièvre, raideur de nuque et purpura qui s'étend. Que faire tout de suite ?","Céphalosporine de 3e génération en IV ou IM immédiatement",["Ponction lombaire d'abord","Scanner cérébral d'abord","Paracétamol et surveillance"],"Purpura fulminans : la C3G (ceftriaxone) passe avant tout examen."],
+["Neuro","Signe de Babinski positif. Quelle voie est atteinte ?","Faisceau pyramidal",["Cervelet","Cordons postérieurs","Nerf sciatique"],"Le Babinski signe une atteinte du motoneurone central."],
+["Neuro","Ptosis, myosis et énophtalmie du même côté. Syndrome ?","Claude Bernard-Horner",["Wallenberg","Guillain-Barré","Parinaud"],"Atteinte de la voie sympathique oculaire. Penser dissection carotidienne ou tumeur de l'apex pulmonaire."],
+["Neuro","Tremblement de repos unilatéral, rigidité et lenteur des gestes. Diagnostic ?","Maladie de Parkinson",["Tremblement essentiel","Sclérose en plaques","Syndrome cérébelleux"],"Le tremblement essentiel est postural et d'action, pas de repos."],
+["Néphro","Hyponatrémie chronique corrigée trop vite. Complication redoutée ?","Myélinolyse centropontine",["Œdème cérébral","Hyperkaliémie","Torsade de pointes"],"Corriger de 8 à 10 mmol/L par 24 h au maximum."],
+["Néphro","Natriurèse < 20 mmol/L et rapport urée urinaire/plasmatique > 10. Type d'insuffisance rénale aiguë ?","Fonctionnelle (pré-rénale)",["Nécrose tubulaire aiguë","Obstructive","Glomérulonéphrite"],"Le rein conserve le sodium : il est sain mais mal perfusé."],
+["Néphro","La formule de Cockcroft-Gault estime…","La clairance de la créatinine",["Le débit cardiaque","La protéinurie","La natrémie corrigée"],"Elle utilise âge, poids, sexe et créatininémie. Le CKD-EPI estime le DFG."],
+["Endocrino","Jeune de 16 ans : polyurie, soif intense, amaigrissement, haleine fruitée, cétonurie. Diagnostic ?","Acidocétose révélant un diabète de type 1",["Diabète de type 2","Diabète insipide","Hyperthyroïdie"],"Le syndrome cardinal avec cétose chez un sujet jeune évoque un type 1."],
+["Endocrino","Diabétique inconscient en hypoglycémie, à domicile, sans voie veineuse. Geste ?","Glucagon",["Resucrage par la bouche","Insuline rapide","Attendre le SAMU sans rien faire"],"Jamais de sucre per os chez un patient inconscient : risque de fausse route."],
+["Endocrino","TSH effondrée, T4 libre élevée, exophtalmie et goitre diffus. Diagnostic ?","Maladie de Basedow",["Thyroïdite de Hashimoto","Adénome toxique","Hypothyroïdie centrale"],"L'exophtalmie est spécifique de Basedow (anticorps anti-récepteur de la TSH)."],
+["Endocrino","L'HbA1c reflète la glycémie moyenne sur…","Environ 3 mois",["24 heures","1 semaine","1 an"],"Durée de vie des globules rouges : environ 120 jours."],
+["Gastro","Douleur de la fosse iliaque droite, fièvre à 38 °C, douleur au point de McBurney. Diagnostic ?","Appendicite aiguë",["Cholécystite","Diverticulite sigmoïdienne","Pancréatite"],"La diverticulite siège classiquement en fosse iliaque gauche."],
+["Gastro","Douleur de l'hypochondre droit, puis fièvre, puis ictère en 48 h. Diagnostic ?","Angiocholite",["Colique hépatique simple","Hépatite virale","Ulcère gastrique"],"C'est la triade de Charcot, dans cet ordre."],
+["Gastro","Douleur épigastrique transfixiante, lipase à 5 fois la normale. Diagnostic ?","Pancréatite aiguë",["Ulcère perforé","Infarctus inférieur","Cholécystite"],"Douleur typique + lipase > 3N suffisent au diagnostic, sans imagerie."],
+["Gastro","Hématémèse abondante chez un patient cirrhotique. Cause à évoquer en premier ?","Rupture de varices œsophagiennes",["Syndrome de Mallory-Weiss","Cancer gastrique","Œsophagite peptique"],"Hypertension portale. Vasoactif (terlipressine) dès la suspicion, puis endoscopie."],
+["Gastro","Helicobacter pylori est la grande cause de…","Ulcère gastroduodénal",["Maladie de Crohn","Appendicite","Lithiase biliaire"],"L'autre grande cause est la prise d'AINS."],
+["Infectio","Plaque rouge qui s'étend en anneau autour d'une piqûre de tique, 10 jours après une balade en forêt. Diagnostic ?","Maladie de Lyme (érythème migrant)",["Érysipèle","Urticaire","Zona"],"Diagnostic clinique, pas de sérologie à ce stade. Traitement : doxycycline ou amoxicilline."],
+["Infectio","Lequel de ces critères ne fait PAS partie du qSOFA ?","Température > 38 °C",["Fréquence respiratoire ≥ 22/min","PA systolique ≤ 100 mmHg","Altération de la conscience"],"Le qSOFA comporte 3 critères : FR, PAS et conscience. La fièvre n'y figure pas."],
+["Infectio","Fièvre au retour d'Afrique subsaharienne. Espèce responsable du paludisme grave ?","Plasmodium falciparum",["Plasmodium vivax","Plasmodium malariae","Plasmodium ovale"],"Toute fièvre au retour de zone d'endémie est un paludisme jusqu'à preuve du contraire."],
+["Infectio","Traitement de référence de la syphilis primaire ?","Benzathine pénicilline G en IM",["Ceftriaxone","Doxycycline en première intention","Métronidazole"],"Une injection unique suffit pour la syphilis précoce."],
+["Hémato","Anémie microcytaire avec ferritine effondrée. Cause ?","Carence martiale",["Carence en B12","Hémolyse","Thalassémie"],"La ferritine basse signe la carence en fer. Toujours en chercher la cause (saignement digestif, règles)."],
+["Hémato","Anémie macrocytaire, langue rouge et lisse, troubles de la sensibilité profonde. Carence ?","Vitamine B12",["Fer","Vitamine C","Vitamine D"],"La glossite de Hunter et la sclérose combinée de la moelle évoquent la B12 (Biermer)."],
+["Hémato","Groupe des culots globulaires donnés en urgence vitale sans groupage ?","O négatif",["AB positif","A positif","B négatif"],"Les globules O n'ont ni antigène A ni B. Le plasma, lui, a pour donneur universel AB."],
+["Hémato","Plaquettes passées de 250 à 90 G/L au 7e jour d'héparine. À évoquer ?","Thrombopénie induite par l'héparine",["Fausse thrombopénie à l'EDTA","Carence en folates","CIVD"],"Arrêter l'héparine et passer à un autre anticoagulant : risque de thrombose."],
+["Pharmaco","Antidote de l'intoxication au paracétamol ?","N-acétylcystéine",["Naloxone","Flumazénil","Atropine"],"Elle restaure le glutathion hépatique. À donner selon le nomogramme ou d'emblée si doute."],
+["Pharmaco","Myosis serré, bradypnée, coma calme. Antidote ?","Naloxone",["Flumazénil","N-acétylcystéine","Glucagon"],"Le tableau évoque une intoxication aux opioïdes."],
+["Pharmaco","Antidote des benzodiazépines ?","Flumazénil",["Naloxone","Protamine","Atropine"],"Prudence : il peut déclencher des convulsions en cas d'intoxication associée."],
+["Pharmaco","Les AVK se surveillent par…","L'INR",["Le TCA","L'anti-Xa","Les D-dimères"],"Cible habituelle : INR entre 2 et 3."],
+["Pharmaco","Effet indésirable typique des IEC qui fait passer aux sartans ?","Toux sèche",["Hypokaliémie","Bradycardie","Constipation"],"Liée à l'accumulation de bradykinine. Les IEC donnent plutôt une hyperkaliémie."],
+["Pharmaco","Toxicités classiques des aminosides ?","Rein et oreille interne",["Foie et pancréas","Cœur et poumon","Peau et ongles"],"Néphrotoxicité et ototoxicité : dosages et durées courtes."],
+["Anatomie","Quel nerf commande le diaphragme ?","Nerf phrénique",["Nerf vague","Nerf intercostal","Nerf accessoire"],"Racines C3-C4-C5 : d'où le risque respiratoire des lésions médullaires cervicales hautes."],
+["Anatomie","Fracture de la diaphyse humérale, puis main tombante. Nerf lésé ?","Nerf radial",["Nerf médian","Nerf ulnaire","Nerf axillaire"],"Le radial contourne l'humérus dans sa gouttière et commande les extenseurs."],
+["Anatomie","Où se trouve le pacemaker physiologique du cœur ?","Nœud sinusal",["Nœud atrioventriculaire","Faisceau de His","Fibres de Purkinje"],"Dans l'oreillette droite, près de l'abouchement de la veine cave supérieure."],
+["Physio","pH 7,25 et PaCO2 à 60 mmHg. Trouble acido-basique ?","Acidose respiratoire",["Acidose métabolique","Alcalose respiratoire","Alcalose métabolique"],"pH bas + CO2 élevé : l'hypoventilation est en cause."],
+["Physio","Où l'ADH est-elle fabriquée ?","Dans l'hypothalamus",["Dans l'hypophyse antérieure","Dans le cortex surrénalien","Dans le rein"],"Elle est stockée puis libérée par la post-hypophyse."],
+["Physio","Quelles cellules sécrètent l'insuline ?","Cellules bêta des îlots de Langerhans",["Cellules alpha des îlots","Cellules acineuses du pancréas","Hépatocytes"],"Les cellules alpha sécrètent le glucagon."],
+["Urgences","Score de Glasgow le plus bas possible ?","3",["0","1","5"],"Chaque item (yeux, verbal, moteur) vaut au minimum 1."],
+["Urgences","Arrêt cardiaque de l'adulte : fréquence des compressions thoraciques ?","100 à 120 par minute",["60 à 80 par minute","140 à 160 par minute","40 par minute"],"Enfoncer de 5 à 6 cm, relâcher complètement, minimiser les pauses."],
+["Urgences","Arrêt cardiaque de l'adulte, deux secouristes : rapport compressions / insufflations ?","30 / 2",["15 / 2","5 / 1","30 / 1"],"Le 15/2 concerne la réanimation pédiatrique par des professionnels."],
+["Urgences","Choc anaphylactique après une piqûre de guêpe. Premier traitement ?","Adrénaline intramusculaire",["Corticoïdes IV","Antihistaminique per os","Salbutamol seul"],"0,01 mg/kg en IM dans la face antérolatérale de la cuisse, max 0,5 mg chez l'adulte."],
+["Urgences","Règle des 9 de Wallace : surface d'un membre supérieur entier chez l'adulte ?","9 %",["18 %","4,5 %","1 %"],"Tête 9, chaque membre supérieur 9, chaque membre inférieur 18, tronc 2 × 18, périnée 1."],
+["Pédiatrie","Nourrisson : 3 jours de forte fièvre, puis la fièvre tombe et une éruption apparaît. Diagnostic ?","Roséole (exanthème subit)",["Rougeole","Scarlatine","Varicelle"],"Due à HHV-6. Dans la rougeole, l'éruption survient pendant la fièvre."],
+["Pédiatrie","Enfant de 2 ans : toux aboyante, voix rauque et stridor inspiratoire la nuit. Diagnostic ?","Laryngite aiguë sous-glottique",["Bronchiolite","Corps étranger bronchique","Asthme"],"Traitement : corticoïde oral en dose unique, adrénaline en aérosol si sévère."],
+["Gynéco","Douleur pelvienne, saignements, β-hCG positifs et utérus vide à l'échographie. À évoquer ?","Grossesse extra-utérine",["Fausse couche complète certaine","Kyste ovarien fonctionnel","Endométriose"],"Urgence : risque de rupture tubaire et d'hémorragie."]
+];
+
+const OKS=["Le patient repart en sautillant.","Diagnostic au poil, la cadre de santé est bluffée.","Le patient vous offre une boîte de chocolats.","Sortie validée, un lit de libéré !","Les externes prennent des notes.","Votre chef hoche la tête. Rare.","Applaudissements dans la salle d'attente."];
+const KOS=["Le patient demande un deuxième avis…","La famille veut parler au chef de service.","Le patient a cherché sur Internet, et il avait raison.","Le bip sonne : votre chef arrive.","On dira que c'était une question piège."];
+const TOS=["Le patient est parti chercher un autre médecin.","Trop tard, l'interne d'à côté a répondu.","Le patient s'est endormi en attendant."];
+const RANKS=[[0,"Externe perdu"],[40,"Interne courageux"],[60,"Interne de choc"],[75,"Chef de clinique"],[90,"Professeur"],[100,"Légende de la garde"]];
+const TIME=25,PER=15;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let store={best:0,custom:"",weak:{}};
+try{Object.assign(store,JSON.parse(localStorage.getItem("garde-nuit")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("garde-nuit",JSON.stringify(store))}catch(e){}};
+
+function parseCustom(txt){
+ const out=[];
+ for(const blk of txt.split(/\n\s*\n/)){
+  const L=blk.split("\n").map(l=>l.trim()).filter(Boolean);if(!L.length)continue;
+  let q="",ok=null,bad=[],e="";
+  for(const l of L){
+   if(/^\+/.test(l)){if(ok===null)ok=l.slice(1).trim();else bad.push(l.slice(1).trim())}
+   else if(/^-/.test(l))bad.push(l.slice(1).trim());
+   else if(/^e\s*:/i.test(l))e=l.replace(/^e\s*:/i,"").trim();
+   else q+=(q?" ":"")+l.replace(/^q\s*:/i,"").trim();
+  }
+  if(q&&ok&&bad.length)out.push(["Mes cours",q,ok,bad.slice(0,5),e]);
+ }
+ return out;
+}
+let ALL=[];
+function build(){ALL=BASE.map((x,i)=>({id:"b"+i,c:x[0],q:x[1],ok:x[2],bad:x[3],e:x[4]})).concat(parseCustom(store.custom).map((x,i)=>({id:"c"+i+"_"+x[1].length,c:x[0],q:x[1],ok:x[2],bad:x[3],e:x[4]})))}
+build();
+const catList=()=>[...new Set(ALL.map(x=>x.c))];
+
+/* dessins */
+const SK=["#f6d2b8","#e8b48f","#c98d62","#a1673f","#6e4426","#f1c7a0"],HR=["#2b1b12","#6b3b1e","#c9852f","#e8d6b0","#8a8a8a","#b8432f","#1d1d1d"],GW=["#9fd0f0","#b7e3c9","#f6c4d4","#ffe08a"];
+function face(s,mood,x=100,y=104,sc=1){
+ const r=n=>s[n%s.length],sk=SK[r(0)%SK.length],hr=HR[r(1)%HR.length],hs=r(2)%4,acc=r(3)%4,gw=GW[r(4)%GW.length];
+ let h="";
+ if(hs==3)h+=`<path d="M-50,-10 Q-56,50 -40,62 L40,62 Q56,50 50,-10 Z" fill="${hr}"/>`;
+ h+=`<path d="M-62,120 Q-60,70 -26,62 L26,62 Q60,70 62,120 Z" fill="${gw}"/><path d="M-14,62 L0,80 L14,62" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="3"/>`;
+ h+=`<circle cx="-30" cy="92" r="3" fill="rgba(0,0,0,.12)"/><circle cx="34" cy="100" r="3" fill="rgba(0,0,0,.12)"/><circle cx="20" cy="84" r="3" fill="rgba(0,0,0,.12)"/>`;
+ h+=`<rect x="-12" y="40" width="24" height="26" rx="8" fill="${sk}"/><ellipse cx="0" cy="0" rx="46" ry="50" fill="${sk}"/><ellipse cx="-46" cy="6" rx="8" ry="11" fill="${sk}"/><ellipse cx="46" cy="6" rx="8" ry="11" fill="${sk}"/>`;
+ h+=`<path d="M20,-44 Q46,-28 44,20 Q40,40 20,48 Q44,30 36,-10 Z" fill="rgba(0,0,0,.08)"/>`;
+ if(hs==0)h+=`<path d="M-47,-6 Q-50,-56 0,-56 Q50,-56 47,-6 Q40,-30 14,-34 Q-10,-24 -47,-6 Z" fill="${hr}"/>`;
+ if(hs==1)h+=[-36,-18,0,18,36,-28,28].map((cx,i)=>`<circle cx="${cx}" cy="${i<5?-44+Math.abs(cx)/3:-30}" r="16" fill="${hr}"/>`).join("");
+ if(hs==2)h+=`<path d="M-48,-4 Q-50,-30 -34,-34 Q-40,-14 -40,4 Z M48,-4 Q50,-30 34,-34 Q40,-14 40,4 Z" fill="${hr}"/><ellipse cx="-14" cy="-36" rx="10" ry="5" fill="rgba(255,255,255,.35)"/>`;
+ if(hs==3)h+=`<path d="M-48,0 Q-52,-56 0,-56 Q52,-56 48,0 Q44,-26 0,-30 Q-44,-26 -48,0 Z" fill="${hr}"/>`;
+ const E={sick:`<path d="M-26,-2 q8,5 16,0 M10,-2 q8,5 16,0" stroke="#3a2a22" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-26,8 q8,4 16,0 M10,8 q8,4 16,0" stroke="rgba(90,60,120,.35)" stroke-width="3" fill="none"/>`,
+  idle:`<circle cx="-17" cy="0" r="5" fill="#2a1d16"/><circle cx="17" cy="0" r="5" fill="#2a1d16"/><circle cx="-15" cy="-2" r="1.6" fill="#fff"/><circle cx="19" cy="-2" r="1.6" fill="#fff"/><path d="M-26,-14 l14,4 M26,-14 l-14,4" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>`,
+  ok:`<path d="M-26,2 q9,-10 18,0 M8,2 q9,-10 18,0" stroke="#2a1d16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  ko:`<path d="M-24,-6 l12,12 M-12,-6 l-12,12 M12,-6 l12,12 M24,-6 l-12,12" stroke="#2a1d16" stroke-width="4" stroke-linecap="round"/>`}[mood];
+ const M={sick:`<path d="M-12,28 q6,-5 12,0 q6,5 12,0" stroke="#7a3a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  idle:`<path d="M-10,28 q10,-6 20,0" stroke="#7a3a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  ok:`<path d="M-18,20 q18,22 36,0 Z" fill="#7a2a2a"/><path d="M-12,30 q12,8 24,0 q-12,-2 -24,0" fill="#ff8a8a"/>`,
+  ko:`<ellipse cx="0" cy="28" rx="9" ry="11" fill="#5a1e1e"/>`}[mood];
+ h+=E+M+`<ellipse cx="-30" cy="16" rx="8" ry="5" fill="${mood=="sick"?"#9fd18a":"#ff8f8f"}" opacity=".45"/><ellipse cx="30" cy="16" rx="8" ry="5" fill="${mood=="sick"?"#9fd18a":"#ff8f8f"}" opacity=".45"/>`;
+ if(acc==0&&mood!="ok")h+=`<rect x="6" y="26" width="38" height="5" rx="2.5" fill="#fff" stroke="#9aa" transform="rotate(-12 6 28)"/><circle cx="42" cy="20" r="4" fill="${"#e5383b"}"/>`;
+ if(acc==1)h+=`<rect x="-30" y="-40" width="30" height="12" rx="3" fill="#f3e3cf" transform="rotate(-20 -15 -34)"/><path d="M-24,-38 l18,-6 M-22,-32 l18,-6" stroke="#d9c2a5" stroke-width="2" transform="rotate(-2 -15 -34)"/>`;
+ if(acc==2)h+=`<g fill="none" stroke="#1d2a35" stroke-width="3"><circle cx="-17" cy="0" r="12"/><circle cx="17" cy="0" r="12"/><path d="M-5,0 h10"/></g>`;
+ if(mood=="ko")h+=`<g fill="#ffd23d"><path d="M-40,-62 l4,8 9,1 -7,6 2,9 -8,-5 -8,5 2,-9 -7,-6 9,-1 Z"/><path d="M34,-66 l3,6 7,1 -5,5 1,7 -6,-4 -6,4 1,-7 -5,-5 7,-1 Z"/></g>`;
+ if(mood=="ok")h+=`<g fill="#ffd23d"><circle cx="-58" cy="-40" r="4"/><circle cx="60" cy="-30" r="5"/><circle cx="52" cy="-60" r="3"/></g>`;
+ return `<g transform="translate(${x} ${y}) scale(${sc})">${h}</g>`;
+}
+function room(s,mood){
+ const t=document.getElementById("room");
+ t.innerHTML=`<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.10)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient></defs>
+ <rect width="400" height="200" fill="url(#wl)"/>
+ <rect x="0" y="168" width="400" height="32" fill="rgba(0,0,0,.18)"/>
+ <g transform="translate(58 24)"><rect width="92" height="64" rx="8" fill="#0b1e2c"/><rect x="5" y="5" width="82" height="46" rx="4" fill="#08281f"/><polyline class="ekg" points="8,30 22,30 28,30 32,18 36,42 40,8 45,36 50,30 64,30 68,26 72,30 84,30" fill="none" stroke="#5df2a0" stroke-width="2.5" stroke-linejoin="round"/><text x="8" y="61" font-size="9" fill="#5df2a0" font-family="Nunito">FC ${mood=="ko"?148:mood=="ok"?72:104}</text><text x="52" y="61" font-size="9" fill="#ffd23d" font-family="Nunito">SpO2 ${mood=="ko"?89:98}</text><rect x="42" y="64" width="8" height="40" fill="#0b1e2c"/></g>
+ <g transform="translate(318 20)"><rect x="-3" y="0" width="6" height="150" fill="rgba(255,255,255,.35)"/><path d="M-26,8 h52" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/><rect x="-24" y="12" width="26" height="38" rx="8" fill="rgba(220,240,255,.75)"/><rect x="-21" y="28" width="20" height="19" rx="6" fill="#ffd2d2"/><path d="M-11,50 Q-11,90 -50,110" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/></g>
+ <path d="M90,200 L90,150 Q90,140 100,140 L300,140 Q310,140 310,150 L310,200 Z" fill="#ffffff"/><path d="M90,150 L310,150 L310,200 L90,200 Z" fill="#dfeaf3"/>
+ <rect x="100" y="146" width="80" height="12" rx="6" fill="#fff" stroke="#cfdbe6"/>
+ ${face(s,mood,200,108,.82)}
+ <path d="M150,196 Q200,176 260,196" fill="#eef4f9"/>`;
+}
+function heroArt(){
+ $("heroArt").innerHTML=`<rect x="0" y="196" width="400" height="24" fill="rgba(0,0,0,.18)"/>
+ <g transform="translate(40 20)"><rect width="110" height="72" rx="10" fill="#0b1e2c"/><rect x="6" y="6" width="98" height="52" rx="5" fill="#08281f"/><polyline class="ekg" points="10,34 28,34 34,34 38,20 42,48 47,10 52,40 58,34 74,34 80,30 86,34 100,34" fill="none" stroke="#5df2a0" stroke-width="3" stroke-linejoin="round"/></g>
+ <g transform="translate(80 150)"><rect x="-70" y="10" width="150" height="40" rx="10" fill="#fff"/><rect x="-70" y="24" width="150" height="26" fill="#dfeaf3"/></g>
+ ${face([2,4,1,0,1],"sick",95,130,.62)}
+ <g transform="translate(285 112)">
+  <path d="M-62,108 Q-60,40 -28,32 L28,32 Q60,40 62,108 Z" fill="#fff"/><path d="M-28,32 L0,74 L28,32" fill="#7fc3a8"/><path d="M-10,32 L0,50 L10,32" fill="#f1c7a0"/>
+  <path d="M-30,40 Q-40,80 -14,92 Q4,98 6,80" fill="none" stroke="#1d2a35" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="78" r="8" fill="#9aa8b5" stroke="#1d2a35" stroke-width="3"/>
+  <rect x="24" y="56" width="22" height="28" rx="3" fill="#e5383b"/><path d="M35,62 v16 M27,70 h16" stroke="#fff" stroke-width="4"/>
+  <rect x="-12" y="14" width="24" height="24" rx="8" fill="#f1c7a0"/><ellipse cx="0" cy="-18" rx="40" ry="44" fill="#f1c7a0"/>
+  <path d="M-42,-14 Q-46,-62 0,-64 Q46,-62 42,-14 Q36,-40 0,-42 Q-36,-40 -42,-14 Z" fill="#7fc3a8"/>
+  <path d="M-40,-18 q-6,-34 40,-36 q46,2 40,36" fill="none" stroke="#5aa58a" stroke-width="3"/>
+  <circle cx="-14" cy="-16" r="4.5" fill="#2a1d16"/><circle cx="14" cy="-16" r="4.5" fill="#2a1d16"/><path d="M-12,4 q12,12 24,0" stroke="#7a3a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g fill="none" stroke="#1d2a35" stroke-width="3"><circle cx="-14" cy="-16" r="11"/><circle cx="14" cy="-16" r="11"/><path d="M-3,-16 h6"/></g>
+ </g>
+ <g transform="translate(200 40)" fill="#fff" opacity=".9"><path d="M-6,-18 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 v-12 h12 Z"/></g>`;
+}
+heroArt();
+
+/* accueil */
+let sel=new Set(catList());
+function drawCats(){
+ const cs=catList();sel=new Set([...sel].filter(c=>cs.includes(c)));if(!sel.size)cs.forEach(c=>sel.add(c));
+ const weak=Object.keys(store.weak).filter(k=>ALL.some(x=>x.id==k)).length;
+ $("cats").innerHTML=`<button class="chip" data-all="1" aria-pressed="${sel.size==cs.length}">Tout</button>`+cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${sel.has(c)}">${esc(c)}</button>`).join("")+(weak?`<button class="chip" data-weak="1" aria-pressed="false">Mes points faibles (${weak})</button>`:"");
+ $("bestV").textContent=store.best;
+}
+$("cats").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const cs=catList();
+ if(b.dataset.weak){start("garde",Object.keys(store.weak));return}
+ if(b.dataset.all){sel=new Set(sel.size==cs.length?[]:cs);if(!sel.size)sel.add(cs[0])}
+ else{const c=b.dataset.c;if(sel.size==cs.length){sel=new Set([c])}else{sel.has(c)?sel.delete(c):sel.add(c);if(!sel.size)cs.forEach(x=>sel.add(x))}}
+ drawCats();
+});
+$("toggleAdd").onclick=()=>{$("addPanel").classList.toggle("on");$("custom").value=store.custom};
+$("saveCustom").onclick=()=>{
+ const t=$("custom").value,n=parseCustom(t).length,blocks=t.split(/\n\s*\n/).filter(b=>b.trim()).length;
+ store.custom=t;save();build();sel.add("Mes cours");if(!n)sel.delete("Mes cours");drawCats();
+ $("customMsg").textContent=n?`${n} question${n>1?"s":""} ajoutée${n>1?"s":""} dans « Mes cours ».`+(blocks>n?` ${blocks-n} bloc(s) ignoré(s) : il faut une question, un + et au moins un -.`:""):"Aucune question reconnue. Vérifie le format.";
+};
+$("clearCustom").onclick=()=>{$("custom").value="";store.custom="";save();build();drawCats();$("customMsg").textContent="Questions effacées."};
+$("mGarde").onclick=()=>start("garde");
+$("mCalme").onclick=()=>start("calme");
+
+/* partie */
+let S=null,tick=null;
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==id));scrollTo(0,0)}
+function start(mode,ids){
+ let pool=ids?ALL.filter(x=>ids.includes(x.id)):ALL.filter(x=>sel.has(x.c));
+ const w=x=>(store.weak[x.id]?2:0)+Math.random()*2;
+ pool=pool.map(x=>[w(x),x]).sort((a,b)=>b[0]-a[0]).map(p=>p[1]).slice(0,PER);
+ pool=shuf(pool);
+ S={mode,run:pool.map(x=>x.id),i:0,score:0,lives:3,streak:0,maxStreak:0,res:[],seed:[],t:TIME,done:false,order:null,pick:null};
+ S.seed=S.run.map(()=>[0,1,2,3,4].map(()=>Math.floor(Math.random()*97)));
+ show("play");load();
+}
+const cur=()=>ALL.find(x=>x.id==S.run[S.i]);
+function hearts(){$("hearts").innerHTML=S.mode=="garde"?[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="${i<S.lives?"#ff5a5f":"rgba(255,255,255,.25)"}" stroke="#fff" stroke-width="1.5"/></svg>`).join(""):""}
+function hud(){
+ hearts();$("score").textContent=S.score;$("prog").textContent=`Patient ${Math.min(S.i+1,S.run.length)}/${S.run.length}`;
+ const m=mult();$("combo").textContent="x"+m;$("combo").classList.toggle("on",m>1);
+ $("timer").style.visibility=S.mode=="garde"?"visible":"hidden";
+}
+const mult=()=>Math.min(4,1+Math.floor(S.streak/3));
+function load(){
+ const x=cur();if(!x){finish();return}
+ if(!S.order)S.order=shuf([x.ok,...x.bad]);
+ room(S.seed[S.i],S.done?(S.pick===x.ok?"ok":"ko"):"sick");
+ $("tag").textContent=x.c;$("q").textContent=x.q;
+ $("ans").innerHTML=S.order.map((a,i)=>`<button data-i="${i}"><b>${"ABCDEF"[i]}</b><span>${esc(a)}</span></button>`).join("");
+ $("fb").classList.remove("on","ok","ko");
+ hud();
+ if(S.done){mark();feedback(false)}else run();
+}
+function run(){
+ clearInterval(tick);bar();
+ if(S.mode!="garde")return;
+ let last=performance.now();
+ tick=setInterval(()=>{const n=performance.now();S.t-=(n-last)/1000;last=n;bar();
+  if(S.t<=7&&S.t>6.9)room(S.seed[S.i],"idle");
+  if(S.t<=0){S.t=0;answer(null)}},100);
+}
+function bar(){const p=Math.max(0,S.t/TIME);$("tbar").style.transform=`scaleX(${p})`;$("timer").classList.toggle("low",p<.3)}
+function mark(){
+ const x=cur();
+ $("ans").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;const a=S.order[i];
+  if(a===x.ok)b.classList.add("good");else if(a===S.pick)b.classList.add("bad");else b.classList.add("dim")});
+}
+function answer(a){
+ if(S.done)return;clearInterval(tick);
+ const x=cur(),ok=a===x.ok;S.done=true;S.pick=a;
+ let gain=0;
+ if(ok){S.streak++;S.maxStreak=Math.max(S.maxStreak,S.streak);gain=(100+(S.mode=="garde"?Math.round(S.t*4):0))*mult();S.score+=gain;delete store.weak[x.id]}
+ else{S.streak=0;if(S.mode=="garde")S.lives--;store.weak[x.id]=(store.weak[x.id]||0)+1;
+  $("q").classList.remove("shake");void $("q").offsetWidth;$("q").classList.add("shake")}
+ save();
+ S.res.push({id:x.id,ok,a});S.gain=gain;
+ room(S.seed[S.i],ok?"ok":"ko");mark();hud();feedback(true);
+}
+function feedback(fresh){
+ const x=cur(),ok=S.pick===x.ok,fb=$("fb");
+ if(fresh){S.line=ok?pick(OKS):S.pick===null?pick(TOS):pick(KOS);
+  const p=$("pop");p.textContent=ok?"+"+S.gain:S.pick===null?"Trop tard !":"Raté !";p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}
+ fb.classList.add("on",ok?"ok":"ko");
+ $("fbT").textContent=S.line||"";
+ $("fbA").innerHTML=ok?"":`Bonne réponse : <b>${esc(x.ok)}</b>`;
+ $("fbE").textContent=x.e||"";
+ $("next").textContent=(S.mode=="garde"&&S.lives<=0)?"Fin de garde":S.i+1>=S.run.length?"Voir le bilan":"Patient suivant";
+ if(fresh)setTimeout(()=>fb.scrollIntoView({block:"nearest",behavior:"smooth"}),60);
+}
+$("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!S.done)answer(S.order[+b.dataset.i])});
+$("next").onclick=()=>{if(S.mode=="garde"&&S.lives<=0){finish();return}S.i++;S.t=TIME;S.done=false;S.pick=null;S.order=null;scrollTo(0,0);load()};
+$("quit").onclick=()=>{clearInterval(tick);if(S.res.length)finish();else{S=null;show("home");drawCats()}};
+
+function finish(){
+ clearInterval(tick);S.fin=true;
+ const n=S.res.length,k=S.res.filter(r=>r.ok).length,pct=n?Math.round(k*100/n):0;
+ if(S.score>store.best){store.best=S.score;save()}
+ let rk=RANKS[0][1];for(const [m,t] of RANKS)if(pct>=m)rk=t;
+ $("rank").textContent=rk;$("eScore").textContent=S.score;$("eOk").textContent=`${k}/${n}`;$("eCombo").textContent=S.maxStreak;
+ $("endArt").innerHTML=face([3,2,0,2,1],pct>=60?"ok":"sick",100,100,1.1);
+ const by={};S.res.forEach(r=>{const c=ALL.find(x=>x.id==r.id)?.c||"?";by[c]=by[c]||[0,0];by[c][1]++;if(r.ok)by[c][0]++});
+ $("eBars").innerHTML=Object.entries(by).map(([c,[a,b]])=>`<div class="bar"><span>${esc(c)}</span><i><s style="width:${Math.round(a*100/b)}%"></s></i><span>${a}/${b}</span></div>`).join("");
+ const miss=S.res.filter(r=>!r.ok).map(r=>ALL.find(x=>x.id==r.id)).filter(Boolean);
+ $("missT").textContent=miss.length?"À revoir":"Aucune erreur, chapeau !";
+ $("eMiss").innerHTML=miss.map(x=>`<div class="miss"><b>${esc(x.q)}</b><p>Réponse : <b style="display:inline">${esc(x.ok)}</b></p>${x.e?`<p class="exp">${esc(x.e)}</p>`:""}</div>`).join("");
+ $("redo").style.display=miss.length?"":"none";
+ show("end");
+}
+$("again").onclick=()=>start(S?.mode||"garde");
+$("redo").onclick=()=>start(S.mode,S.res.filter(r=>!r.ok).map(r=>r.id));
+$("home2").onclick=()=>{S=null;show("home");drawCats()};
+
+addEventListener("claude:export",e=>e.detail.setRows("#q",ALL.map(x=>({"Spécialité":x.c,"Question":x.q,"Réponse":x.ok,"Explication":x.e}))));
+
+window.claude?.hot?.snapshot?.(()=>S?{S}:{});
+const boot=d=>{drawCats();if(d&&d.S&&d.S.run){S=d.S;if(S.fin){finish()}else{show("play");load()}}};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
